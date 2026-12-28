@@ -1,7 +1,5 @@
 package com.suraj.ecommerce_multivendor.modal;
 
-import java.time.LocalDateTime;
-import java.util.List;
 
 import com.suraj.ecommerce_multivendor.domain.AccountStatus;
 import com.suraj.ecommerce_multivendor.domain.USER_ROLE;
@@ -56,7 +54,7 @@ public class Seller {
 	
 	private USER_ROLE role = USER_ROLE.ROLE_SELLER;
 	
-	private boolean isEmailVerified = false;
+	private Boolean isEmailVerified = false;
 	
 	private AccountStatus accountStatus = AccountStatus.PENDING_VERIFICATION;
 }

@@ -9,5 +9,5 @@ public interface AuthService {
 
 	void sentLoginOtp(String email , USER_ROLE role) throws Exception;
 	String createUser(SignUpRequest req) throws Exception;
-	AuthResponse signin(LoginRequest req);
+	AuthResponse signin(LoginRequest req) throws Exception;
 }

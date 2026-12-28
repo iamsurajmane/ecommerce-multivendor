@@ -128,7 +128,7 @@ public class AuthServiceImpl implements AuthService{
 	}
 
 	@Override
-	public AuthResponse signin(LoginRequest req) {
+	public AuthResponse signin(LoginRequest req) throws Exception {
 		
 		String userName = req.getEmail();
 		String otp = req.getOtp();
@@ -150,8 +150,13 @@ public class AuthServiceImpl implements AuthService{
 	}
 
 //	OTP verification is done in this
-	private Authentication authenticate(String userName, String otp) {
+	private Authentication authenticate(String userName, String otp) throws Exception {
 		UserDetails userDetails = customeUserServiceImpl.loadUserByUsername(userName);
+		
+		String SELLER_PREFIX = "seller_";
+		if(userName.startsWith(SELLER_PREFIX)) {
+			userName = userName.substring(SELLER_PREFIX.length());
+		}
 		
 		if(userDetails == null) {
 			throw new BadCredentialsException("Invalid username");
@@ -160,7 +165,7 @@ public class AuthServiceImpl implements AuthService{
 		VerificationCode verificationCode = verificationCodeRepository.findByEmail(userName);
 		
 		if(verificationCode == null || !verificationCode.getOtp().equals(otp)) {
-			throw new BadCredentialsException(" Wrong otp ");
+			throw new Exception(" Wrong otp ");
 		}
 		return new UsernamePasswordAuthenticationToken(userDetails,null,userDetails.getAuthorities());
 	}
