@@ -33,7 +33,7 @@ public class Category {
 	
 	@NotNull
 	@Column(unique = true)
-	private String categoriId;
+	private String categoryId;
 	
 	@ManyToOne
 	private Category parentCategory;

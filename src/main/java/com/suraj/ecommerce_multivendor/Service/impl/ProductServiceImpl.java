@@ -7,6 +7,9 @@ import java.util.List;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
@@ -32,11 +35,19 @@ public class ProductServiceImpl implements ProductService{
 	@Override
 	public Product createProduct(CreateProductRequest req, Seller seller) {
 		
+		if (req.getCategory1() == null || req.getCategory1().isBlank()
+	            || req.getCategory2() == null || req.getCategory2().isBlank()
+	            || req.getCategory3() == null || req.getCategory3().isBlank()) {
+
+	        throw new IllegalArgumentException(
+	                "Category1, Category2 and Category3 are required");
+	    }
+		
 		Category category1 = categoryRepository.findByCategoryId(req.getCategory1());
 		
 		if(category1 == null) {
 			Category category = new Category();
-			category.setCategoriId(req.getCategory1());
+			category.setCategoryId(req.getCategory1());
 			category.setLevel(1);
 			category1 = categoryRepository.save(category);
 		}
@@ -45,7 +56,7 @@ public class ProductServiceImpl implements ProductService{
 		
 		if(category2 == null) {
 			Category category = new Category();
-			category.setCategoriId(req.getCategory2());
+			category.setCategoryId(req.getCategory2());
 			category.setLevel(2);
 			category.setParentCategory(category1);
 			category2 = categoryRepository.save(category);
@@ -55,7 +66,7 @@ public class ProductServiceImpl implements ProductService{
 		
 		if(category3 == null) {
 			Category category = new Category();
-			category.setCategoriId(req.getCategory3());
+			category.setCategoryId(req.getCategory3());
 			category.setLevel(3);
 			category.setParentCategory(category2);
 			category3 = categoryRepository.save(category);
@@ -111,13 +122,12 @@ public class ProductServiceImpl implements ProductService{
 	}
 
 	@Override
-	public List<Product> searchproducts() {
-
-		return null;
+	public List<Product> searchproducts(String query) {
+		return productRepository.searchProduct(query);
 	}
 
 	@Override
-	public Page<Product> getAllProducts(String categor, String brand, String color, String sizes, Integer minPrice,
+	public Page<Product> getAllProducts(String category, String brand, String color, String sizes, Integer minPrice,
 			Integer maxPrice, Integer minDiscount, String sort, String stock, Integer pageNumber) {
 
 		Specification<Product> spec = (root,query,criteriaBuilder)->{
@@ -149,19 +159,46 @@ public class ProductServiceImpl implements ProductService{
 				predicate.add(criteriaBuilder.greaterThanOrEqualTo(root.get("discountPercentage"),minDiscount));
 			}
 			
+			if(brand != null && !brand.isEmpty()) {
+			    predicate.add(criteriaBuilder.equal(root.get("brand"), brand));
+			}
+			
 			if(stock != null) {
 				predicate.add(criteriaBuilder.equal(root.get("stock"),stock));
 			}
 			
 			return criteriaBuilder.and(predicate.toArray(new Predicate[0]));
 		};
-		return null;
+		
+		Pageable pageable;
+		if(sort != null && !sort.isEmpty()) {
+			switch(sort) {
+				case "price_low":
+					pageable = PageRequest.of(pageNumber!=null ? pageNumber:0, 10,
+							Sort.by("sellingPrice").ascending());
+					break;
+					
+				case "price_high":
+					pageable = PageRequest.of(pageNumber!=null ? pageNumber:0, 10,
+							Sort.by("sellingPrice").descending());
+					break;
+					
+				default :
+					pageable = PageRequest.of(pageNumber!=null ? pageNumber:0, 10,Sort.unsorted());
+					break;
+			}
+		}
+		else {
+			pageable = PageRequest.of(pageNumber!=null? pageNumber:0, 10,
+					Sort.unsorted());
+		}
+		return productRepository.findAll(spec,pageable);
 	}
 
 	@Override
 	public List<Product> getProductBySellerId(Long sellerId) {
-		// TODO Auto-generated method stub
-		return null;
+
+		return productRepository.findBySellerId(sellerId);
 	}
 
 }
