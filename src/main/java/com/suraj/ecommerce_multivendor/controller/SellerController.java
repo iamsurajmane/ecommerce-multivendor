@@ -20,6 +20,7 @@ import com.suraj.ecommerce_multivendor.Service.EmailService;
 import com.suraj.ecommerce_multivendor.Service.SellerService;
 import com.suraj.ecommerce_multivendor.config.JwtProvider;
 import com.suraj.ecommerce_multivendor.domain.AccountStatus;
+import com.suraj.ecommerce_multivendor.exceptions.SellerException;
 import com.suraj.ecommerce_multivendor.modal.Seller;
 import com.suraj.ecommerce_multivendor.modal.SellerReport;
 import com.suraj.ecommerce_multivendor.modal.VerificationCode;
@@ -101,7 +102,7 @@ public class SellerController {
 	}
 	
 	@GetMapping("/{id}")
-	public ResponseEntity<Seller> getSellerById(@PathVariable Long id) throws Exception{
+	public ResponseEntity<Seller> getSellerById(@PathVariable Long id) throws SellerException{
 		
 		Seller seller = sellerService.getSellerById(id);
 		return new ResponseEntity<>(seller,HttpStatus.OK);

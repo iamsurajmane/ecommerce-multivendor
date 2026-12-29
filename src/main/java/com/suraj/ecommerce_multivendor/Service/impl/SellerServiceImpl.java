@@ -9,6 +9,7 @@ import com.suraj.ecommerce_multivendor.Service.SellerService;
 import com.suraj.ecommerce_multivendor.config.JwtProvider;
 import com.suraj.ecommerce_multivendor.domain.AccountStatus;
 import com.suraj.ecommerce_multivendor.domain.USER_ROLE;
+import com.suraj.ecommerce_multivendor.exceptions.SellerException;
 import com.suraj.ecommerce_multivendor.modal.Address;
 import com.suraj.ecommerce_multivendor.modal.Seller;
 import com.suraj.ecommerce_multivendor.repository.AddressRepository;
@@ -58,10 +59,10 @@ public class SellerServiceImpl implements SellerService{
 	}
 
 	@Override
-	public Seller getSellerById(Long id) throws Exception {
+	public Seller getSellerById(Long id) throws SellerException {
 
 		return sellerRepository.findById(id)
-				.orElseThrow(()-> new Exception("Seller not found with id - "+id));
+				.orElseThrow(()-> new SellerException("Seller not found with id - "+id));
 		
 	}
 
@@ -149,7 +150,7 @@ public class SellerServiceImpl implements SellerService{
 	public Seller verifyEmail(String email, String otp) throws Exception {
 		Seller seller = getSellerByEmail(email);
 		
-		seller.setEmailVerified(true);
+		seller.setIsEmailVerified(true);
 		
 		return sellerRepository.save(seller);
 	}

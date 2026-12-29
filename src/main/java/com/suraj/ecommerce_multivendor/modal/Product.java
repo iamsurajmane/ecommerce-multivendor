@@ -1,6 +1,6 @@
 package com.suraj.ecommerce_multivendor.modal;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -54,7 +54,7 @@ public class Product {
 	@ManyToOne
 	private Seller seller;
 	
-	private LocalDate createdAt;
+	private LocalDateTime createdAt;
 	
 	private String sizes;
 	

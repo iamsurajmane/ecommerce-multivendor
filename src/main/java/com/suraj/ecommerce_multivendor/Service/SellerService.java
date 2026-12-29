@@ -3,13 +3,14 @@ package com.suraj.ecommerce_multivendor.Service;
 import java.util.List;
 
 import com.suraj.ecommerce_multivendor.domain.AccountStatus;
+import com.suraj.ecommerce_multivendor.exceptions.SellerException;
 import com.suraj.ecommerce_multivendor.modal.Seller;
 
 public interface SellerService {
 
 	Seller getSellerProfile(String jwt) throws Exception;
 	Seller createSeller(Seller seller) throws Exception;
-	Seller getSellerById(Long id) throws Exception;
+	Seller getSellerById(Long id) throws SellerException;
 	Seller getSellerByEmail(String email) throws Exception;
 	List<Seller> getAllSeller(AccountStatus status);
 	Seller updateSeller(Long id,Seller seller) throws Exception;
