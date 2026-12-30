@@ -1,5 +1,7 @@
 package com.suraj.ecommerce_multivendor.Service.impl;
 
+import java.util.ArrayList;
+
 import org.springframework.stereotype.Service;
 
 import com.suraj.ecommerce_multivendor.Service.CartService;
@@ -34,6 +36,7 @@ public class CartServiceImpl implements CartService{
 
 		    int totalPrice = quantity * product.getSellingPrice();
 		    cartItem.setSellingPrice(totalPrice);
+		    cartItem.setMrpPrice(quantity * product.getSellingPrice());
 
 		    cart.getCartItems().add(cartItem);
 		    cartItem.setCart(cart);
@@ -44,28 +47,33 @@ public class CartServiceImpl implements CartService{
 	}
 	@Override
 	public Cart findUserCart(User user) {
-		Cart cart = cartRepository.findByUserId(user.getId());
 
-		int totalPrice = 0;
-		int totalDiscountedPrice = 0;
-		int totalItem = 0;
+	    Cart cart = cartRepository.findByUserId(user.getId());
 
-		for (CartItem cartItem : cart.getCartItems()) {
-		    totalPrice += cartItem.getMrpPrice();
-		    totalDiscountedPrice += cartItem.getSellingPrice();
-		    totalItem += cartItem.getQuantity();
-		}
 
-		cart.setTotalMrpPrice(totalPrice);
-		cart.setTotalItem(totalItem);
-		cart.setTotalSellingPrice(totalDiscountedPrice);
-		cart.setDiscount(calculateDiscountPercentage(totalPrice ,totalDiscountedPrice));
-		cart.setTotalItem(totalItem);
-		return null;
+	    int totalPrice = 0;
+	    int totalDiscountedPrice = 0;
+	    int totalItem = 0;
+
+	    for (CartItem cartItem : cart.getCartItems()) {
+	        totalPrice += cartItem.getMrpPrice();
+	        totalDiscountedPrice += cartItem.getSellingPrice();
+	        totalItem += cartItem.getQuantity();
+	    }
+
+	    cart.setTotalMrpPrice(totalPrice);
+	    cart.setTotalItem(totalItem);
+	    cart.setTotalSellingPrice(totalDiscountedPrice);
+	    cart.setDiscount(calculateDiscountPercentage(
+	            totalPrice, totalDiscountedPrice));
+
+	    return cart;
 	}
+	
+	
 	private int calculateDiscountPercentage(int mrpPrice, int sellingPrice) {
 		if(mrpPrice <= 0) {
-			throw new IllegalArgumentException("Actual price must be greater that zero...");
+			return 0;
 		}
 		double discount = mrpPrice - sellingPrice;
 		double discountPercentage = (discount/mrpPrice)*100;
