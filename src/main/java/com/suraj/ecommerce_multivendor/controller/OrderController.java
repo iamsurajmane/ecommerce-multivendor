@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.suraj.ecommerce_multivendor.Service.CartService;
 import com.suraj.ecommerce_multivendor.Service.OrderService;
+import com.suraj.ecommerce_multivendor.Service.SellerReportService;
 import com.suraj.ecommerce_multivendor.Service.SellerService;
 import com.suraj.ecommerce_multivendor.Service.UserService;
 import com.suraj.ecommerce_multivendor.domain.PayementMethod;
@@ -42,6 +43,7 @@ public class OrderController {
 	private final UserService userService;
 	private final CartService cartService;
 	private final SellerService sellerService;
+	private final SellerReportService sellerReportService;
 	
 //	private final SellerReportService sellerReportService;
 	
@@ -138,13 +140,13 @@ public class OrderController {
 
 	    Order order = orderService.cancleOrder(orderId, user);
 
-//	    Seller seller = sellerService.getSellerById(order.getSellerId());
-//	    SellerReport report = sellerReportService.getSellerReport(seller);
-//
-//	    report.setCanceledOrders(report.getCanceledOrders() + 1);
-//	    report.setTotalRefunds(report.getTotalRefunds() + order.getTotalSellingPrice());
-//
-//	    sellerReportService.updateSellerReport(report);
+	    Seller seller = sellerService.getSellerById(order.getSellerId());
+	    SellerReport report = sellerReportService.getSellerReport(seller);
+
+	    report.setCancleOrders(report.getCancleOrders() + 1);
+	    report.setTotalRefunds(report.getTotalRefunds() + order.getTotalSellingPrice());
+
+	    sellerReportService.updateSellerReport(report);
 
 	    return ResponseEntity.ok(order);
 	}

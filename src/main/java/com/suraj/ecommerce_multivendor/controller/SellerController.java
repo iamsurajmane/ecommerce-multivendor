@@ -124,9 +124,7 @@ public class SellerController {
 	public ResponseEntity<SellerReport> getSellerReport(
 	        @RequestHeader("Authorization") String jwt) throws Exception {
 
-	    String email = jwtProvider.getEmailFromJwtToken(jwt);
-
-	    Seller seller = sellerService.getSellerByEmail(email);
+	    Seller seller = sellerService.getSellerProfile(jwt);
 
 	    SellerReport report = sellerReportService.getSellerReport(seller);
 

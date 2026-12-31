@@ -1,0 +1,22 @@
+package com.suraj.ecommerce_multivendor.Service;
+
+import java.util.Set;
+
+import com.stripe.model.PaymentLink;
+import com.suraj.ecommerce_multivendor.modal.Order;
+import com.suraj.ecommerce_multivendor.modal.PayementOrder;
+import com.suraj.ecommerce_multivendor.modal.User;
+
+public interface PayementService {
+
+	PayementOrder createOrder(User user , Set<Order> orders);
+	PayementOrder getPayementOrderById(String orderId);
+	PayementOrder getPayementOrderByPayementId(String orderId);
+	Boolean ProceedPayementOrder(PayementOrder payementOrder,
+								 String payementId,
+								 String payementLinkId);
+	PaymentLink createRazorpayPayementLink(User user , Long amount , Long orderId);
+	
+	String createStripePayementLink(User user , Long amount , Long orderId);
+	
+}
