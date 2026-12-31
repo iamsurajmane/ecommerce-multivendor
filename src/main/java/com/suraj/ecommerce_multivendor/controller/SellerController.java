@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.suraj.ecommerce_multivendor.Service.AuthService;
 import com.suraj.ecommerce_multivendor.Service.EmailService;
+import com.suraj.ecommerce_multivendor.Service.SellerReportService;
 import com.suraj.ecommerce_multivendor.Service.SellerService;
 import com.suraj.ecommerce_multivendor.config.JwtProvider;
 import com.suraj.ecommerce_multivendor.domain.AccountStatus;
@@ -42,6 +43,7 @@ public class SellerController {
 	private final VerificationCodeRepository verificationCodeRepository;
 	private final EmailService emailService;
 	private final JwtProvider jwtProvider;
+	private final SellerReportService sellerReportService;
 	
 	
 	@PostMapping("/login")
@@ -118,18 +120,18 @@ public class SellerController {
 	}
 	
 	
-//	@GetMapping("/report")
-//	public ResponseEntity<SellerReport> getSellerReport(
-//	        @RequestHeader("Authorization") String jwt) throws Exception {
-//
-//	    String email = jwtProvider.getEmailFromJwtToken(jwt);
-//
-//	    Seller seller = sellerService.getSellerByEmail(email);
-//
-//	    SellerReport report = sellerReportService.getSellerReport(seller);
-//
-//	    return new ResponseEntity<>(report, HttpStatus.OK);
-//	}
+	@GetMapping("/report")
+	public ResponseEntity<SellerReport> getSellerReport(
+	        @RequestHeader("Authorization") String jwt) throws Exception {
+
+	    String email = jwtProvider.getEmailFromJwtToken(jwt);
+
+	    Seller seller = sellerService.getSellerByEmail(email);
+
+	    SellerReport report = sellerReportService.getSellerReport(seller);
+
+	    return new ResponseEntity<>(report, HttpStatus.OK);
+	}
 	
 	
 	@GetMapping
