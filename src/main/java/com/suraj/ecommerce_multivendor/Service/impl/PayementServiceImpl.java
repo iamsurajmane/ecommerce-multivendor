@@ -34,15 +34,20 @@ public class PayementServiceImpl implements PayementService{
 	}
 
 	@Override
-	public PayementOrder getPayementOrderById(String orderId) {
+	public PayementOrder getPayementOrderById(Long orderId) throws Exception {
 
-		return null;
+		return payementOrderRepository.findById(orderId).orElseThrow(()->
+				new Exception("payement order not found"));
 	}
 
 	@Override
-	public PayementOrder getPayementOrderByPayementId(String orderId) {
+	public PayementOrder getPayementOrderByPayementId(String orderId) throws Exception {
 
-		return null;
+		PayementOrder payementOrder = payementOrderRepository.findByPayementLinkId(orderId);
+		if(payementOrder == null) {
+			throw new Exception("payement order not found with provided payement link if");
+		}
+		return payementOrder;
 	}
 
 	@Override

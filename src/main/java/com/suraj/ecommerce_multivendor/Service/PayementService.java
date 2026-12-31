@@ -10,8 +10,8 @@ import com.suraj.ecommerce_multivendor.modal.User;
 public interface PayementService {
 
 	PayementOrder createOrder(User user , Set<Order> orders);
-	PayementOrder getPayementOrderById(String orderId);
-	PayementOrder getPayementOrderByPayementId(String orderId);
+	PayementOrder getPayementOrderById(Long orderId) throws Exception;
+	PayementOrder getPayementOrderByPayementId(String orderId) throws Exception;
 	Boolean ProceedPayementOrder(PayementOrder payementOrder,
 								 String payementId,
 								 String payementLinkId);
