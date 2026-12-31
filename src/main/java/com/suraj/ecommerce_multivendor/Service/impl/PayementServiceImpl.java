@@ -9,15 +9,28 @@ import com.suraj.ecommerce_multivendor.Service.PayementService;
 import com.suraj.ecommerce_multivendor.modal.Order;
 import com.suraj.ecommerce_multivendor.modal.PayementOrder;
 import com.suraj.ecommerce_multivendor.modal.User;
+import com.suraj.ecommerce_multivendor.repository.OrderRepository;
+import com.suraj.ecommerce_multivendor.repository.PayementOrderRepository;
 
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class PayementServiceImpl implements PayementService{@Override
+public class PayementServiceImpl implements PayementService{
+	
+	private final PayementOrderRepository payementOrderRepository;
+	private final OrderRepository orderRepository;
+	
+	@Override
 	public PayementOrder createOrder(User user, Set<Order> orders) {
 		
-		return null;
+		Long amount = orders.stream().mapToLong(Order::getTotalSellingPrice).sum();
+		
+		PayementOrder payementOrder = new PayementOrder();
+		payementOrder.setAmount(amount);
+		payementOrder.setUser(user);
+		payementOrder.setOrders(orders);
+		return payementOrderRepository.save(payementOrder);
 	}
 
 	@Override
