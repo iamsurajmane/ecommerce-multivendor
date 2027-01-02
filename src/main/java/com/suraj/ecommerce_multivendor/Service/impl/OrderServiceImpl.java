@@ -30,7 +30,7 @@ public class OrderServiceImpl implements OrderService{
 
 	private final OrderRepository orderRepository;
 	private final AddressRepository addressRepository;
-	private final OrderStatus orderStatus;
+//	private final OrderStatus orderStatus;
 	private final OrderItemRepository orderItemRepository;
 	
 	
@@ -69,7 +69,7 @@ public class OrderServiceImpl implements OrderService{
 		    createdOrder.setTotalSellingPrice(totalOrderPrice);
 		    createdOrder.setTotalItem(totalItem);
 		    createdOrder.setShippingAddress(address);
-		    createdOrder.setOrderStatus(orderStatus.PENDING);
+		    createdOrder.setOrderStatus(OrderStatus.PENDING);
 		    createdOrder.getPayementDetails().setStatus(PayementStatus.PENDING);
 		    
 		    Order savedOrder = orderRepository.save(createdOrder);
@@ -130,7 +130,7 @@ public class OrderServiceImpl implements OrderService{
 		if(user.getId().equals(order.getUser().getId())) {
 			throw new Exception("You dont have access to this order..");
 		}
-		order.setOrderStatus(orderStatus.CANCELLED);
+		order.setOrderStatus(OrderStatus.CANCELLED);
 		return orderRepository.save(order);
 	}
 

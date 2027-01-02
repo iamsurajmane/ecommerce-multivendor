@@ -2,13 +2,14 @@ package com.suraj.ecommerce_multivendor.Service.impl;
 
 import java.util.Set;
 
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.razorpay.Payment;
+import com.razorpay.PaymentLink;
 import com.razorpay.RazorpayClient;
 import com.razorpay.RazorpayException;
-import com.stripe.model.PaymentLink;
 import com.suraj.ecommerce_multivendor.Service.PayementService;
 import com.suraj.ecommerce_multivendor.domain.PayementOrderStatus;
 import com.suraj.ecommerce_multivendor.domain.PayementStatus;
@@ -93,7 +94,34 @@ public class PayementServiceImpl implements PayementService{
 
 	@Override
 	public PaymentLink createRazorpayPayementLink(User user, Long amount, Long orderId) {
-
+		amount = amount * 100;
+		
+		try {
+			RazorpayClient razorpay = new RazorpayClient(apiKey , apiSecret);
+			
+			JSONObject payementLinkRequest  = new JSONObject();
+			payementLinkRequest.put("amount", amount);
+			payementLinkRequest.put("currency", "INR");
+			
+			JSONObject customer  = new JSONObject();
+			customer.put("name", user.getFullName());
+			customer.put("email",user.getEmail());
+			payementLinkRequest.put("customer", customer);
+			
+			JSONObject notify  = new JSONObject();
+			notify.put("email", true);
+			payementLinkRequest.put("notify", notify);
+			
+			payementLinkRequest.put("callback_url",
+					"https://localhost:3000/payement-success" + orderId);
+			
+			payementLinkRequest.put("callback_method", "get");
+			
+			PaymentLink paymentLink = razorpay.paymentLink.create(payementLinkRequest);
+		}
+		catch(Exception e) {
+			System.out.println(e.getMessage());
+		}
 		return null;
 	}
 

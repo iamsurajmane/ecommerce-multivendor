@@ -3,7 +3,7 @@ package com.suraj.ecommerce_multivendor.Service;
 import java.util.Set;
 
 import com.razorpay.RazorpayException;
-import com.stripe.model.PaymentLink;
+import com.razorpay.PaymentLink;
 import com.suraj.ecommerce_multivendor.modal.Order;
 import com.suraj.ecommerce_multivendor.modal.PayementOrder;
 import com.suraj.ecommerce_multivendor.modal.User;
