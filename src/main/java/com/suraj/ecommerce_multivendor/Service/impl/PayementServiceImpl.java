@@ -2,10 +2,16 @@ package com.suraj.ecommerce_multivendor.Service.impl;
 
 import java.util.Set;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.razorpay.Payment;
+import com.razorpay.RazorpayClient;
+import com.razorpay.RazorpayException;
 import com.stripe.model.PaymentLink;
 import com.suraj.ecommerce_multivendor.Service.PayementService;
+import com.suraj.ecommerce_multivendor.domain.PayementOrderStatus;
+import com.suraj.ecommerce_multivendor.domain.PayementStatus;
 import com.suraj.ecommerce_multivendor.modal.Order;
 import com.suraj.ecommerce_multivendor.modal.PayementOrder;
 import com.suraj.ecommerce_multivendor.modal.User;
@@ -20,6 +26,12 @@ public class PayementServiceImpl implements PayementService{
 	
 	private final PayementOrderRepository payementOrderRepository;
 	private final OrderRepository orderRepository;
+	
+	@Value("${razorpay.api.key}")
+	private String apiKey;
+
+	@Value("${razorpay.api.secret}")
+	private String apiSecret;
 	
 	@Override
 	public PayementOrder createOrder(User user, Set<Order> orders) {
@@ -53,9 +65,30 @@ public class PayementServiceImpl implements PayementService{
 	@Override
 	public Boolean ProceedPayementOrder(PayementOrder payementOrder,
 										String payementId, 
-										String payementLinkId) {
+										String payementLinkId) throws RazorpayException {
 
-		return null;
+		if(payementOrder.getPayementOrderStatus().equals(PayementOrderStatus.PENDING)) {
+			RazorpayClient razorpay = new RazorpayClient(apiKey , apiSecret);
+			
+			Payment payement = razorpay.payments.fetch(payementId);
+			
+			String status = payement.get("status");
+			if(status.equals("captured")) {
+				Set<Order> orders = payementOrder.getOrders();
+				for(Order order : orders) {
+					order.setPayementStatus(PayementStatus.COMPLETED);
+					orderRepository.save(order);
+				}
+				payementOrder.setPayementOrderStatus(PayementOrderStatus.SUCCESS);
+				payementOrderRepository.save(payementOrder);
+				return true;
+			}
+			payementOrder.setPayementOrderStatus(PayementOrderStatus.FAILED);
+			payementOrderRepository.save(payementOrder);
+			return false;
+		}
+		
+		return false;
 	}
 
 	@Override
